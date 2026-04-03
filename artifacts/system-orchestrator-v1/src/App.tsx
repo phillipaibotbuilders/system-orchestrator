@@ -1,37 +1,27 @@
-import { Switch, Route, Router as WouterRouter } from "wouter";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import NotFound from "@/pages/not-found";
-
-function Home() {
-  return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold text-foreground">System Orchestrator V1</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Ready for your files.</p>
-      </div>
-    </div>
-  );
-}
+import { Switch, Route, Router as WouterRouter } from 'wouter';
+import Entry from '@/pages/Entry';
+import Confirm from '@/pages/Confirm';
+import Transition from '@/pages/Transition';
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Home} />
-      <Route component={NotFound} />
+      <Route path="/" component={Entry} />
+      <Route path="/confirm/:pillar" component={Confirm} />
+      <Route path="/transition/:pillar" component={Transition} />
+      <Route>
+        <div className="min-h-screen bg-background flex items-center justify-center px-5">
+          <p className="text-muted-foreground text-sm">Page not found.</p>
+        </div>
+      </Route>
     </Switch>
   );
 }
 
-function App() {
+export default function App() {
   return (
-    <TooltipProvider>
-      <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-        <Router />
-      </WouterRouter>
-      <Toaster />
-    </TooltipProvider>
+    <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+      <Router />
+    </WouterRouter>
   );
 }
-
-export default App;
