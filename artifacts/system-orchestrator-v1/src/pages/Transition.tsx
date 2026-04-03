@@ -1,5 +1,6 @@
 import { useLocation, useParams, useSearch } from 'wouter';
 import { getPillar, buildOutboundUrl } from '@/lib/pillars';
+import { getLastEntry } from '@/lib/storage';
 
 export default function Transition() {
   const params = useParams<{ pillar: string }>();
@@ -8,6 +9,9 @@ export default function Transition() {
 
   const pillar = getPillar(params.pillar ?? '');
   const viaNo = search.includes('via=no');
+
+  const lastEntryKey = getLastEntry();
+  const lastPillar = lastEntryKey ? getPillar(lastEntryKey) : null;
 
   if (!pillar) {
     navigate('/');
@@ -28,6 +32,8 @@ export default function Transition() {
       </button>
 
       <div className="flex-1 flex flex-col">
+
+        {/* Header */}
         <div className="mb-10">
           <p className="text-xs font-medium text-muted-foreground uppercase tracking-widest mb-3">
             You are entering
@@ -37,7 +43,11 @@ export default function Transition() {
           </h2>
         </div>
 
-        <div className="mb-8 space-y-2">
+        {/* Robbie framing block */}
+        <div className="mb-8 border-l-2 border-border pl-4 space-y-2">
+          <p className="text-xs font-medium text-muted-foreground uppercase tracking-widest mb-3">
+            Robbie
+          </p>
           {pillar.transitionBody.map((line, i) => (
             <p key={i} className="text-sm text-foreground leading-relaxed">
               {line}
@@ -45,11 +55,20 @@ export default function Transition() {
           ))}
         </div>
 
+        {/* Fixed footer line */}
         <p className="text-sm text-muted-foreground mb-8 leading-relaxed">
           This does not fix the system.<br />
           It shows you where to act.
         </p>
 
+        {/* Optional previous entry context */}
+        {lastPillar && (
+          <p className="text-xs text-muted-foreground mb-8">
+            You previously entered: {lastPillar.name}
+          </p>
+        )}
+
+        {/* No-path warning */}
         {viaNo && (
           <div className="mb-8 border border-border rounded-lg px-5 py-4">
             <p className="text-sm text-muted-foreground leading-relaxed">
@@ -59,6 +78,7 @@ export default function Transition() {
           </div>
         )}
 
+        {/* Actions */}
         <div className="mt-auto flex flex-col gap-3">
           <button
             onClick={handleEnter}
@@ -75,6 +95,7 @@ export default function Transition() {
             </button>
           )}
         </div>
+
       </div>
     </div>
   );
