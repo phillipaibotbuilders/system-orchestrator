@@ -1,13 +1,17 @@
 import { useLocation } from 'wouter';
-import { PILLARS, PILLAR_ORDER, type PillarKey } from '@/lib/pillars';
+import { TOP_LEVEL_ENTRIES, type TopLevelEntry } from '@/lib/entries';
 import { setLastEntry } from '@/lib/storage';
 
 export default function Entry() {
   const [, navigate] = useLocation();
 
-  function handleSelect(key: PillarKey) {
-    setLastEntry(key);
-    navigate(`/confirm/${key}`);
+  function handleSelect(entry: TopLevelEntry) {
+    if (entry.type === 'group') {
+      navigate(`/sub/${entry.id}`);
+    } else {
+      setLastEntry(entry.pillarKey);
+      navigate(`/confirm/${entry.pillarKey}`);
+    }
   }
 
   return (
@@ -22,23 +26,20 @@ export default function Entry() {
       </div>
 
       <div className="flex flex-col gap-3">
-        {PILLAR_ORDER.map((key) => {
-          const pillar = PILLARS[key];
-          return (
-            <button
-              key={key}
-              onClick={() => handleSelect(key)}
-              className="w-full text-left bg-card border border-border rounded-lg px-5 py-4 active:opacity-60 transition-opacity"
-            >
-              <p className="text-xs font-medium text-muted-foreground uppercase tracking-widest mb-1">
-                {pillar.name}
-              </p>
-              <p className="text-base text-foreground leading-snug">
-                {pillar.entryLabel}
-              </p>
-            </button>
-          );
-        })}
+        {TOP_LEVEL_ENTRIES.map((entry) => (
+          <button
+            key={entry.id}
+            onClick={() => handleSelect(entry)}
+            className="w-full text-left bg-card border border-border rounded-lg px-5 py-4 active:opacity-60 transition-opacity flex items-center justify-between gap-3"
+          >
+            <p className="text-base text-foreground leading-snug">
+              {entry.label}
+            </p>
+            {entry.type === 'group' && (
+              <span className="text-muted-foreground text-base shrink-0">›</span>
+            )}
+          </button>
+        ))}
       </div>
     </div>
   );

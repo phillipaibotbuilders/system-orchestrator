@@ -1,6 +1,7 @@
 export type PillarKey =
   | 'capture'
   | 'control'
+  | 'sense'
   | 'respond'
   | 'admin'
   | 'allocate'
@@ -40,6 +41,18 @@ export const PILLARS: Record<PillarKey, Pillar> = {
       'This is where work becomes controlled.',
       'It does not assign or schedule work.',
       'It makes work movement visible.',
+    ],
+  },
+  sense: {
+    key: 'sense',
+    name: 'SENSE',
+    entryLabel: 'Patterns are unclear',
+    url: 'https://sense-clarity.replit.app',
+    confirmQuestion: 'Are you seeing recurring problems or unclear trends that are hard to act on?',
+    transitionBody: [
+      'This is where patterns in the business become visible.',
+      'It does not manage or assign work.',
+      'It makes trends and signals visible.',
     ],
   },
   respond: {
@@ -95,7 +108,7 @@ export const PILLARS: Record<PillarKey, Pillar> = {
     name: 'COMMERCIAL',
     entryLabel: 'Pricing and profit are unclear',
     url: 'https://placeholder-commercial.replit.app',
-    confirmQuestion: 'Are you unsure what to charge or what you\'re actually making?',
+    confirmQuestion: "Are you unsure what to charge or what you're actually making?",
     transitionBody: [
       'This is where money becomes controlled and visible.',
       'It does not change work delivery or scheduling.',
@@ -115,17 +128,6 @@ export const PILLARS: Record<PillarKey, Pillar> = {
     ],
   },
 };
-
-export const PILLAR_ORDER: PillarKey[] = [
-  'capture',
-  'control',
-  'respond',
-  'admin',
-  'allocate',
-  'schedule',
-  'commercial',
-  'knowledge',
-];
 
 export function getPillar(key: string): Pillar | null {
   return (PILLARS as Record<string, Pillar>)[key] ?? null;

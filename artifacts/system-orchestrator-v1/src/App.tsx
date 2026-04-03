@@ -1,5 +1,6 @@
 import { Switch, Route, Router as WouterRouter } from 'wouter';
 import Entry from '@/pages/Entry';
+import SubEntry from '@/pages/SubEntry';
 import Confirm from '@/pages/Confirm';
 import Transition from '@/pages/Transition';
 
@@ -7,6 +8,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Entry} />
+      <Route path="/sub/:group" component={SubEntry} />
       <Route path="/confirm/:pillar" component={Confirm} />
       <Route path="/transition/:pillar" component={Transition} />
       <Route>
