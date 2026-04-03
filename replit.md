@@ -16,6 +16,12 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
 
+## Artifacts
+
+- **system-orchestrator-v1** (`artifacts/system-orchestrator-v1/`) — Frontend-only React + Vite app. Dark mode only. No backend, no database, no auth. localStorage-based. Serves at `/`. Prepared as a clean scaffold for SYSTEM_V1 files.
+- **api-server** (`artifacts/api-server/`) — Shared Express 5 backend at `/api`.
+- **mockup-sandbox** (`artifacts/mockup-sandbox/`) — Canvas design sandbox at `/__mockup`.
+
 ## Key Commands
 
 - `pnpm run typecheck` — full typecheck across all packages

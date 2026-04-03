@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "System Orchestrator V1"
+version = "1.0.0"
+id = "artifacts/system-orchestrator-v1"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25217
+
+[services.development]
+run = "pnpm --filter @workspace/system-orchestrator-v1 run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/system-orchestrator-v1", "run", "build" ]
+publicDir = "artifacts/system-orchestrator-v1/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25217"
+BASE_PATH = "/"
