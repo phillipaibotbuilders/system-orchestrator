@@ -1,4 +1,12 @@
-export type PillarKey = 'capture' | 'control' | 'respond' | 'admin' | 'allocate' | 'schedule';
+export type PillarKey =
+  | 'capture'
+  | 'control'
+  | 'respond'
+  | 'admin'
+  | 'allocate'
+  | 'schedule'
+  | 'commercial'
+  | 'knowledge';
 
 export interface Pillar {
   key: PillarKey;
@@ -82,6 +90,30 @@ export const PILLARS: Record<PillarKey, Pillar> = {
       'It makes time visible.',
     ],
   },
+  commercial: {
+    key: 'commercial',
+    name: 'COMMERCIAL',
+    entryLabel: 'Pricing and profit are unclear',
+    url: 'https://placeholder-commercial.replit.app',
+    confirmQuestion: 'Are you unsure what to charge or what you\'re actually making?',
+    transitionBody: [
+      'This is where money becomes controlled and visible.',
+      'It does not change work delivery or scheduling.',
+      'It makes pricing and margin visible.',
+    ],
+  },
+  knowledge: {
+    key: 'knowledge',
+    name: 'KNOWLEDGE',
+    entryLabel: 'Work is inconsistent or relies on memory',
+    url: 'https://placeholder-knowledge.replit.app',
+    confirmQuestion: 'Are tasks being done differently each time or relying on memory?',
+    transitionBody: [
+      'This is where the business remembers how it works.',
+      'It does not control jobs or schedules.',
+      'It makes process and training visible.',
+    ],
+  },
 };
 
 export const PILLAR_ORDER: PillarKey[] = [
@@ -91,6 +123,8 @@ export const PILLAR_ORDER: PillarKey[] = [
   'admin',
   'allocate',
   'schedule',
+  'commercial',
+  'knowledge',
 ];
 
 export function getPillar(key: string): Pillar | null {
