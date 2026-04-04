@@ -12,6 +12,7 @@ export interface OrchestratorState {
 const ORCHESTRATOR_KEY = 'ORCHESTRATOR_STATE';
 
 export function createOrchestratorSession(): void {
+  clearRobbieState();
   const state: OrchestratorState = {
     active: true,
     origin: 'post_diagnostic',

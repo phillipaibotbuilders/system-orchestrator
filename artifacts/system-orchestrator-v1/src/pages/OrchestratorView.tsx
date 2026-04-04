@@ -172,14 +172,12 @@ export default function OrchestratorView() {
         >
           Start here
         </button>
-        {pillarEntered && (
-          <button
-            onClick={handleExit}
-            className="w-full text-center text-sm text-muted-foreground active:opacity-60 transition-opacity py-2"
-          >
-            Exit session
-          </button>
-        )}
+        <button
+          onClick={handleExit}
+          className="w-full text-center text-sm text-muted-foreground active:opacity-60 transition-opacity py-2"
+        >
+          Exit session
+        </button>
       </div>
     </div>
   );

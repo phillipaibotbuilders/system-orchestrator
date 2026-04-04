@@ -20,6 +20,19 @@ export interface RobbieState {
 
 const ROBBIE_KEY = 'ROBBIE_STATE';
 
+const VALID_MODES: RobbieMode[] = [
+  'silent',
+  'stabilise',
+  'orient',
+  'focus',
+  'reflect',
+  'invite',
+];
+
+function isValidMode(m: unknown): m is RobbieMode {
+  return typeof m === 'string' && (VALID_MODES as string[]).includes(m);
+}
+
 function initRobbieState(): RobbieState {
   return {
     mode: 'silent',
@@ -38,7 +51,11 @@ export function getRobbieState(): RobbieState {
   const raw = localStorage.getItem(ROBBIE_KEY);
   if (!raw) return initRobbieState();
   try {
-    return JSON.parse(raw) as RobbieState;
+    const parsed = JSON.parse(raw) as RobbieState;
+    if (!isValidMode(parsed.mode)) {
+      parsed.mode = 'silent';
+    }
+    return parsed;
   } catch {
     return initRobbieState();
   }
