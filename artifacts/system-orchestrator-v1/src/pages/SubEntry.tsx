@@ -23,8 +23,10 @@ export default function SubEntry() {
     if (orchestratorActive) {
       setPillarFocus(pillarKey);
       triggerFocus(pillarKey);
+      navigate('/system-orchestrator');
+    } else {
+      navigate(`/confirm/${pillarKey}`);
     }
-    navigate(`/confirm/${pillarKey}`);
   }
 
   const backTarget = orchestratorActive ? '/system-orchestrator' : '/';
