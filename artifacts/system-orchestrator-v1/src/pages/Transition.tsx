@@ -1,6 +1,7 @@
 import { useLocation, useParams, useSearch } from 'wouter';
 import { getPillar, buildOutboundUrl } from '@/lib/pillars';
 import { getLastEntry } from '@/lib/storage';
+import { isOrchestratorActive } from '@/lib/orchestrator';
 
 export default function Transition() {
   const params = useParams<{ pillar: string }>();
@@ -12,6 +13,7 @@ export default function Transition() {
 
   const lastEntryKey = getLastEntry();
   const lastPillar = lastEntryKey ? getPillar(lastEntryKey) : null;
+  const orchestratorActive = isOrchestratorActive();
 
   if (!pillar) {
     navigate('/');
@@ -33,7 +35,6 @@ export default function Transition() {
 
       <div className="flex-1 flex flex-col">
 
-        {/* Header */}
         <div className="mb-10">
           <p className="text-xs font-medium text-muted-foreground uppercase tracking-widest mb-3">
             You are entering
@@ -43,7 +44,6 @@ export default function Transition() {
           </h2>
         </div>
 
-        {/* Robbie framing block */}
         <div className="mb-8 border-l-2 border-border pl-4 space-y-2">
           <p className="text-xs font-medium text-muted-foreground uppercase tracking-widest mb-3">
             Robbie
@@ -55,20 +55,17 @@ export default function Transition() {
           ))}
         </div>
 
-        {/* Fixed footer line */}
         <p className="text-sm text-muted-foreground mb-8 leading-relaxed">
           This does not fix the system.<br />
           It shows you where to act.
         </p>
 
-        {/* Optional previous entry context */}
-        {lastPillar && (
+        {lastPillar && lastPillar.key !== pillar.key && (
           <p className="text-xs text-muted-foreground mb-8">
             You previously entered: {lastPillar.name}
           </p>
         )}
 
-        {/* No-path warning */}
         {viaNo && (
           <div className="mb-8 border border-border rounded-lg px-5 py-4">
             <p className="text-sm text-muted-foreground leading-relaxed">
@@ -78,7 +75,6 @@ export default function Transition() {
           </div>
         )}
 
-        {/* Actions */}
         <div className="mt-auto flex flex-col gap-3">
           <button
             onClick={handleEnter}
@@ -86,7 +82,15 @@ export default function Transition() {
           >
             Enter {pillar.name}
           </button>
-          {viaNo && (
+          {orchestratorActive && (
+            <button
+              onClick={() => navigate('/system-orchestrator')}
+              className="w-full text-center text-sm text-muted-foreground active:opacity-60 transition-opacity py-2"
+            >
+              Return to session
+            </button>
+          )}
+          {viaNo && !orchestratorActive && (
             <button
               onClick={() => navigate('/')}
               className="w-full text-muted-foreground text-sm py-3 active:opacity-60 transition-opacity"
