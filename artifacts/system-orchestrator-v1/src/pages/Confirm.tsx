@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useLocation, useParams } from 'wouter';
 import { getPillar } from '@/lib/pillars';
 import { setLastConfirmation, setLastDecision } from '@/lib/storage';
+import { isOrchestratorActive } from '@/lib/orchestrator';
 
 export default function Confirm() {
   const params = useParams<{ pillar: string }>();
@@ -9,6 +10,8 @@ export default function Confirm() {
   const [showWarning, setShowWarning] = useState(false);
 
   const pillar = getPillar(params.pillar ?? '');
+  const orchestratorActive = isOrchestratorActive();
+  const backTarget = orchestratorActive ? '/system-orchestrator' : '/';
 
   if (!pillar) {
     navigate('/');
@@ -32,7 +35,7 @@ export default function Confirm() {
   return (
     <div className="min-h-screen bg-background flex flex-col px-5 pt-14 pb-10">
       <button
-        onClick={() => navigate('/')}
+        onClick={() => navigate(backTarget)}
         className="text-xs text-muted-foreground uppercase tracking-widest mb-10 text-left active:opacity-60 transition-opacity"
       >
         ← Back
@@ -81,7 +84,7 @@ export default function Confirm() {
               Continue anyway
             </button>
             <button
-              onClick={() => navigate('/')}
+              onClick={() => navigate(backTarget)}
               className="w-full text-muted-foreground text-sm py-3 active:opacity-60 transition-opacity"
             >
               Go back
