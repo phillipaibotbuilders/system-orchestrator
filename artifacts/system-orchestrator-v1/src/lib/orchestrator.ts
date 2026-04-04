@@ -1,3 +1,5 @@
+import { clearRobbieState } from './robbie';
+
 export interface OrchestratorState {
   active: boolean;
   origin: string;
@@ -47,6 +49,7 @@ export function setPillarEntered(): void {
 
 export function clearOrchestratorSession(): void {
   localStorage.removeItem(ORCHESTRATOR_KEY);
+  clearRobbieState();
 }
 
 export function isOrchestratorActive(): boolean {

@@ -3,6 +3,7 @@ import { getGroupEntry } from '@/lib/entries';
 import { setLastEntry } from '@/lib/storage';
 import type { PillarKey } from '@/lib/pillars';
 import { isOrchestratorActive, setPillarFocus } from '@/lib/orchestrator';
+import { triggerFocus } from '@/lib/robbie';
 
 export default function SubEntry() {
   const params = useParams<{ group: string }>();
@@ -21,6 +22,7 @@ export default function SubEntry() {
     setLastEntry(pillarKey);
     if (orchestratorActive) {
       setPillarFocus(pillarKey);
+      triggerFocus(pillarKey);
     }
     navigate(`/confirm/${pillarKey}`);
   }

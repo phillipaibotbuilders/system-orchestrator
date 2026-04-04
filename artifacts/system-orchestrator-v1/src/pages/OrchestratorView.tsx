@@ -1,37 +1,39 @@
+import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import {
   getOrchestratorState,
   setPillarFocus,
   setPillarEntered,
   clearOrchestratorSession,
+  type OrchestratorState,
 } from '@/lib/orchestrator';
 import { TOP_LEVEL_ENTRIES, getTopLevelLabelForPillar, type TopLevelEntry } from '@/lib/entries';
 import { setLastEntry } from '@/lib/storage';
 import { getPillar, type PillarKey } from '@/lib/pillars';
+import {
+  getRobbieState,
+  triggerOrient,
+  triggerFocus,
+  triggerReflect,
+  triggerInvite,
+  ROBBIE_MESSAGES,
+  type RobbieMode,
+} from '@/lib/robbie';
 
-function RobbieLayer() {
+function RobbieLayer({ mode }: { mode: RobbieMode }) {
+  if (mode === 'silent') return null;
+  const lines = ROBBIE_MESSAGES[mode];
   return (
     <div className="border-l border-muted-foreground/20 pl-4 mb-10 space-y-3">
       <p className="text-xs font-medium text-muted-foreground/50 uppercase tracking-widest">
         Robbie
       </p>
-      <p className="text-xs text-muted-foreground/60 leading-relaxed">
-        You chose to continue.
-      </p>
       <div className="space-y-2">
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          You've already done the hard part.
-        </p>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          You can now see where pressure is coming from.
-        </p>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          We don't need to fix everything.<br />
-          We just need to choose where to act first.
-        </p>
-        <p className="text-sm text-muted-foreground leading-relaxed">
-          I'll stay with you while we do that.
-        </p>
+        {lines.map((line, i) => (
+          <p key={i} className="text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+            {line}
+          </p>
+        ))}
       </div>
     </div>
   );
@@ -39,12 +41,46 @@ function RobbieLayer() {
 
 export default function OrchestratorView() {
   const [, navigate] = useLocation();
-  const state = getOrchestratorState();
+  const [orchState, setOrchState] = useState<OrchestratorState | null>(
+    () => getOrchestratorState()
+  );
+  const [robbieMode, setRobbieMode] = useState<RobbieMode>(
+    () => getRobbieState().mode
+  );
 
-  if (!state?.active) {
-    navigate('/');
-    return null;
-  }
+  const isActive = orchState?.active === true;
+  const pillarFocus = orchState?.pillar_focus ?? null;
+  const pillarEntered = orchState?.pillar_entered ?? false;
+
+  useEffect(() => {
+    if (!isActive) navigate('/');
+  }, [isActive, navigate]);
+
+  useEffect(() => {
+    if (!isActive || pillarFocus) return;
+    const timer = setTimeout(() => {
+      const result = triggerOrient();
+      if (result) setRobbieMode(result);
+    }, 8000);
+    return () => clearTimeout(timer);
+  }, [isActive, pillarFocus]);
+
+  useEffect(() => {
+    if (!isActive || !pillarFocus || !pillarEntered) return;
+    const result = triggerReflect(pillarFocus);
+    if (result) setRobbieMode(result);
+  }, [isActive, pillarFocus, pillarEntered]);
+
+  useEffect(() => {
+    if (robbieMode !== 'reflect') return;
+    const timer = setTimeout(() => {
+      const result = triggerInvite();
+      if (result) setRobbieMode(result);
+    }, 8000);
+    return () => clearTimeout(timer);
+  }, [robbieMode]);
+
+  if (!isActive) return null;
 
   function handlePillarSelect(entry: TopLevelEntry) {
     if (entry.type === 'group') {
@@ -52,15 +88,17 @@ export default function OrchestratorView() {
     } else {
       setPillarFocus(entry.pillarKey);
       setLastEntry(entry.pillarKey);
-      navigate(`/confirm/${entry.pillarKey}`);
+      const result = triggerFocus(entry.pillarKey);
+      if (result) setRobbieMode(result);
+      setOrchState(getOrchestratorState());
     }
   }
 
   function handleStartHere() {
-    if (!state?.pillar_focus) return;
+    if (!pillarFocus) return;
     setPillarEntered();
-    setLastEntry(state.pillar_focus as PillarKey);
-    navigate(`/confirm/${state.pillar_focus}`);
+    setLastEntry(pillarFocus as PillarKey);
+    navigate(`/confirm/${pillarFocus}`);
   }
 
   function handleExit() {
@@ -68,10 +106,10 @@ export default function OrchestratorView() {
     navigate('/');
   }
 
-  if (!state.pillar_focus) {
+  if (!pillarFocus) {
     return (
       <div className="min-h-screen bg-background flex flex-col px-5 pt-14 pb-10">
-        <RobbieLayer />
+        <RobbieLayer mode={robbieMode} />
 
         <div className="mb-8">
           <p className="text-xs font-medium text-muted-foreground uppercase tracking-widest mb-2">
@@ -100,12 +138,12 @@ export default function OrchestratorView() {
     );
   }
 
-  const pillar = getPillar(state.pillar_focus);
-  const contextLabel = getTopLevelLabelForPillar(state.pillar_focus as PillarKey);
+  const pillar = getPillar(pillarFocus);
+  const contextLabel = getTopLevelLabelForPillar(pillarFocus as PillarKey);
 
   return (
     <div className="min-h-screen bg-background flex flex-col px-5 pt-14 pb-10">
-      <RobbieLayer />
+      <RobbieLayer mode={robbieMode} />
 
       <div className="flex-1 flex flex-col">
         <p className="text-xs font-medium text-muted-foreground uppercase tracking-widest mb-2">
@@ -134,7 +172,7 @@ export default function OrchestratorView() {
         >
           Start here
         </button>
-        {state.pillar_entered && (
+        {pillarEntered && (
           <button
             onClick={handleExit}
             className="w-full text-center text-sm text-muted-foreground active:opacity-60 transition-opacity py-2"

@@ -1,11 +1,13 @@
 import { useLocation } from 'wouter';
 import { createOrchestratorSession } from '@/lib/orchestrator';
+import { triggerStabilise } from '@/lib/robbie';
 
 export default function Decision() {
   const [, navigate] = useLocation();
 
   function handleProceed() {
     createOrchestratorSession();
+    triggerStabilise();
     navigate('/system-orchestrator');
   }
 
