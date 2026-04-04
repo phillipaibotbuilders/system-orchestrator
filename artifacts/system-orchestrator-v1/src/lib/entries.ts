@@ -89,3 +89,19 @@ export function getGroupEntry(id: string): GroupEntry | null {
   const entry = TOP_LEVEL_ENTRIES.find((e) => e.type === 'group' && e.id === id);
   return entry && entry.type === 'group' ? entry : null;
 }
+
+export function getTopLevelLabelForPillar(pillarKey: PillarKey): string {
+  for (const entry of TOP_LEVEL_ENTRIES) {
+    if (entry.type === 'direct' && entry.pillarKey === pillarKey) {
+      return entry.label;
+    }
+    if (entry.type === 'group') {
+      for (const child of entry.children) {
+        if (child.pillarKey === pillarKey) {
+          return entry.label;
+        }
+      }
+    }
+  }
+  return pillarKey;
+}

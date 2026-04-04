@@ -2,6 +2,7 @@ import { useLocation, useParams } from 'wouter';
 import { getGroupEntry } from '@/lib/entries';
 import { setLastEntry } from '@/lib/storage';
 import type { PillarKey } from '@/lib/pillars';
+import { isOrchestratorActive, setPillarFocus } from '@/lib/orchestrator';
 
 export default function SubEntry() {
   const params = useParams<{ group: string }>();
@@ -14,15 +15,22 @@ export default function SubEntry() {
     return null;
   }
 
+  const orchestratorActive = isOrchestratorActive();
+
   function handleSelect(pillarKey: PillarKey) {
     setLastEntry(pillarKey);
+    if (orchestratorActive) {
+      setPillarFocus(pillarKey);
+    }
     navigate(`/confirm/${pillarKey}`);
   }
+
+  const backTarget = orchestratorActive ? '/system-orchestrator' : '/';
 
   return (
     <div className="min-h-screen bg-background flex flex-col px-5 pt-14 pb-10">
       <button
-        onClick={() => navigate('/')}
+        onClick={() => navigate(backTarget)}
         className="text-xs text-muted-foreground uppercase tracking-widest mb-10 text-left active:opacity-60 transition-opacity"
       >
         ← Back
